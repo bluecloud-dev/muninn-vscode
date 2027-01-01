@@ -4306,7 +4306,7 @@ THE SOFTWARE.
 
 ---
 
-## prosemirror-view@1.45.0
+## prosemirror-view@1.42.9
 
 License: MIT
 

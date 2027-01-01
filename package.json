@@ -547,7 +547,7 @@
     "prosemirror-model": "^1.26.0",
     "prosemirror-schema-list": "^1.6.1",
     "prosemirror-state": "^1.4.4",
-    "prosemirror-view": "^1.45.0"
+    "prosemirror-view": "1.42.9"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
