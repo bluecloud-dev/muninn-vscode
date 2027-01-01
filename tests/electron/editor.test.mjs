@@ -8,11 +8,13 @@ import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { download, runVSCodeCommand } from '@vscode/test-electron';
-import { _electron as electron } from 'playwright-core';
 import { resolveVSCodeExecutable } from '../../scripts/vscode-executable.mjs';
 
 const root = process.cwd();
 const version = process.env.VSCODE_VERSION || 'stable';
+// Playwright 1.66 uses process.getBuiltinModule, absent from VS Code 1.85's Electron.
+const { _electron: electron } =
+  version === '1.85.2' ? await import('playwright-core-legacy') : await import('playwright-core');
 const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const vsix = path.resolve(process.env.MUNINN_VSIX || `muninn-vscode-${manifest.version}.vsix`);
 const modifier = process.platform === 'darwin' ? 'Meta' : 'Control';

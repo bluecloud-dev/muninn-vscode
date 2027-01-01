@@ -573,6 +573,7 @@
     "nyc": "^18.0.0",
     "ovsx": "1.5.0",
     "playwright-core": "^1.66.1",
+    "playwright-core-legacy": "npm:playwright-core@1.65.2",
     "prettier": "^3.10.3",
     "sinon": "^22.1.0",
     "typescript": "^6.0.3",
