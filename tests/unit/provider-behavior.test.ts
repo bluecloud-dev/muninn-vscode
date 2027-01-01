@@ -21,7 +21,10 @@ describe('custom editor host lifecycle', () => {
     sinon.restore();
   });
 
-  const fixture = async (initial = 'Alpha\n', settings: Record<string, unknown> = {}) => {
+  const fixture = async ({
+    initial = 'Alpha\n',
+    settings = {},
+  }: { initial?: string; settings?: Record<string, unknown> } = {}) => {
     let text = initial;
     let receive: (message: unknown) => unknown = noop;
     let close: () => void = noop;
@@ -151,7 +154,7 @@ describe('custom editor host lifecycle', () => {
   };
 
   it('exports the current unsaved document through the host command without saving Markdown', async () => {
-    const f = await fixture('# Unsaved\n\nAlpha\n');
+    const f = await fixture({ initial: '# Unsaved\n\nAlpha\n' });
     await f.send({
       type: 'view.applyDocument',
       payload: { markdown: '# Unsaved\n\nAlphaX\n', revision: 0, operationId: 1 },
@@ -177,7 +180,7 @@ describe('custom editor host lifecycle', () => {
   it('exports semantic content without executable HTML, remote images or Mermaid scripts', async () => {
     const source =
       '# <script>alert(1)</script>\n\n- [x] Done\n- Second\n\n| A | B |\n| - | - |\n| one | two |\n\n```js\nconst tag = "<script>";\n```\n\n```mermaid\ngraph TD\nA --> B\n```\n\n![Remote](https://example.invalid/pixel.png)\n\n[unsafe](javascript:alert(1))\n\n<script>alert(2)</script>\n';
-    const f = await fixture(source);
+    const f = await fixture({ initial: source });
     sinon
       .stub(vscode.window, 'showSaveDialog')
       .resolves(vscode.Uri.joinPath(f.document.uri, '..', 'spec.html'));
@@ -205,9 +208,10 @@ describe('custom editor host lifecycle', () => {
   });
 
   it('embeds local images up to 2 MiB and rebases large or missing image fallbacks', async () => {
-    const f = await fixture(
-      '![Small](images/space%20name.png)\n\n![Big](images/big.webp)\n\n![Missing](images/missing.jpg)\n\n![Unsupported](images/script.txt)\n',
-    );
+    const f = await fixture({
+      initial:
+        '![Small](images/space%20name.png)\n\n![Big](images/big.webp)\n\n![Missing](images/missing.jpg)\n\n![Unsupported](images/script.txt)\n',
+    });
     const destination = vscode.Uri.joinPath(f.document.uri, '..', 'exports', 'spec.html');
     sinon.stub(vscode.window, 'showSaveDialog').resolves(destination);
     const bytes = Buffer.alloc(2 * 1024 * 1024, 7);
@@ -241,9 +245,10 @@ describe('custom editor host lifecycle', () => {
   });
 
   it('preserves heading anchors and safe links while rebasing local destinations', async () => {
-    const f = await fixture(
-      '# Héllo *world*\n\n# Héllo *world*\n\n# Use `foo()` now\n\n# ![logo](x.png) Title\n\n[Anchor](#héllo-world-1) [Local](guide.md#intro) [Web](https://example.org) [Mail](mailto:test@example.org) [Command](command:workbench.action.closeWindow)\n',
-    );
+    const f = await fixture({
+      initial:
+        '# Héllo *world*\n\n# Héllo *world*\n\n# Use `foo()` now\n\n# ![logo](x.png) Title\n\n[Anchor](#héllo-world-1) [Local](guide.md#intro) [Web](https://example.org) [Mail](mailto:test@example.org) [Command](command:workbench.action.closeWindow)\n',
+    });
     sinon
       .stub(vscode.window, 'showSaveDialog')
       .resolves(vscode.Uri.joinPath(f.document.uri, '..', 'exports', 'spec.html'));
@@ -324,7 +329,7 @@ describe('custom editor host lifecycle', () => {
   }
 
   it('falls back to alt text when an unavailable image belongs to another provider', async () => {
-    await fixture('![Remote asset](image.svg)\n');
+    await fixture({ initial: '![Remote asset](image.svg)\n' });
     sinon.stub(vscode.window, 'showSaveDialog').resolves(vscode.Uri.file('/export.html'));
     sinon.stub(vscode.workspace.fs, 'stat').rejects(new Error('Offline'));
     const write = sinon.stub(vscode.workspace.fs, 'writeFile').resolves();
@@ -337,7 +342,7 @@ describe('custom editor host lifecycle', () => {
   it('matches the reviewed standalone HTML fixture', async () => {
     const source = readFileSync('tests/fixtures/export/representative.md', 'utf8');
     const image = readFileSync('tests/fixtures/export/image.svg');
-    const f = await fixture(source);
+    const f = await fixture({ initial: source });
     sinon
       .stub(vscode.window, 'showSaveDialog')
       .resolves(vscode.Uri.joinPath(f.document.uri, '..', 'spec.html'));
@@ -400,7 +405,7 @@ describe('custom editor host lifecycle', () => {
   });
 
   it('keeps imports under allowed roots loaded and only adds uncovered image folders', async () => {
-    const f = await fixture('![Seed](figures/seed.png)\n\n![A](a.png)\n');
+    const f = await fixture({ initial: '![Seed](figures/seed.png)\n\n![A](a.png)\n' });
     const roots = () => f.panel.webview.options.localResourceRoots!.map(String);
     const workspaceRoot = vscode.Uri.parse('vscode-remote://ssh-remote+host/workspace');
     const folder = (name?: string) =>
@@ -644,7 +649,7 @@ describe('custom editor host lifecycle', () => {
   });
 
   it('merges a closing draft with an independent external change', async () => {
-    const f = await fixture('Alpha\n\nBeta\n');
+    const f = await fixture({ initial: 'Alpha\n\nBeta\n' });
     const open = sinon.spy(vscode.workspace, 'openTextDocument');
     await f.send({
       type: 'view.draft',
@@ -876,7 +881,7 @@ describe('custom editor host lifecycle', () => {
   });
 
   it('creates relative file links and native heading selections', async () => {
-    const f = await fixture('---\ntitle: Metadata\n---\n\n# First\n\n## Next\n');
+    const f = await fixture({ initial: '---\ntitle: Metadata\n---\n\n# First\n\n## Next\n' });
     sinon
       .stub(vscode.window, 'showOpenDialog')
       .resolves([vscode.Uri.joinPath(f.document.uri, '..', 'related note.md')]);
@@ -1042,10 +1047,12 @@ describe('custom editor host lifecycle', () => {
   });
 
   it('loads and inserts images with invalid settings by falling back to defaults', async () => {
-    const f = await fixture('Alpha\n', {
-      'toolbar.mode': 'compact',
-      'integrations.mermaid.enabled': 'false',
-      'images.destination': 42,
+    const f = await fixture({
+      settings: {
+        'toolbar.mode': 'compact',
+        'integrations.mermaid.enabled': 'false',
+        'images.destination': 42,
+      },
     });
     const init = f.messages[0];
     assert.equal(isHostToViewMessage(init), true);

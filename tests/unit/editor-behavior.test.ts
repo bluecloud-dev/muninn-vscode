@@ -163,7 +163,7 @@ describe('bundled editor behavior with a delayed host', function () {
     await tick();
   };
 
-  const enterAtEnd = async (editor: HTMLElement, paragraph: Element): Promise<void> => {
+  const placeCaretAtEnd = async (editor: HTMLElement, paragraph: Element): Promise<void> => {
     editor.focus();
     const range = dom.window.document.createRange();
     range.selectNodeContents(paragraph);
@@ -172,6 +172,10 @@ describe('bundled editor behavior with a delayed host', function () {
     dom.window.getSelection()!.addRange(range);
     dom.window.document.dispatchEvent(new dom.window.Event('selectionchange'));
     await tick();
+  };
+
+  const enterAtEnd = async (editor: HTMLElement, paragraph: Element): Promise<void> => {
+    await placeCaretAtEnd(editor, paragraph);
     editor.dispatchEvent(
       new dom.window.KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }),
     );
@@ -738,7 +742,7 @@ describe('bundled editor behavior with a delayed host', function () {
 
   it('keeps Shift+Enter splitting a paragraph inside the same list item', async () => {
     const editor = open('- First\n');
-    await append(editor, '');
+    await placeCaretAtEnd(editor, editor.querySelector('li p')!);
     const shiftEnter = new dom.window.KeyboardEvent('keydown', {
       key: 'Enter',
       keyCode: 13,
@@ -751,6 +755,10 @@ describe('bundled editor behavior with a delayed host', function () {
     assert.equal(shiftEnter.defaultPrevented, true);
     assert.equal(editor.querySelectorAll('li').length, 1);
     assert.equal(editor.querySelectorAll('li p').length, 2);
+    assert.deepEqual(
+      Array.from(editor.querySelectorAll('li p'), (p) => p.textContent),
+      ['First', ''],
+    );
   });
 
   it('handles keyboard undo and redo once and consumes empty history', async () => {

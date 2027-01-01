@@ -617,6 +617,7 @@
     "@vscode/vsce": "$@vscode/vsce",
     "@vscode/test-cli": {
       "mocha": {
+        ".": "11.8.2",
         "diff": "^8.0.4",
         "serialize-javascript": "^7.1.4"
       }
