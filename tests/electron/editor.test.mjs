@@ -248,6 +248,17 @@ async function settle(editor) {
   );
 }
 
+// Aim at the start of the first text line. A centered click followed by
+// Cmd+Left can leave the caret at the end in a macOS webview.
+async function focusFirstCharacter(editor) {
+  await editor
+    .locator('.ProseMirror p')
+    .first()
+    .click({ position: { x: 1, y: 8 } });
+  await settle(editor);
+  assert.equal(await editor.evaluate(() => getSelection().anchorOffset), 0);
+}
+
 async function clickTool(editor, command, keyboard = false) {
   const activate = async (button) => {
     if (keyboard) {
@@ -1557,8 +1568,7 @@ describe('packaged Muninn in real VS Code', { concurrency: false, timeout: 24000
 
   it('creates a standard GFM task and keeps typing outside the hidden marker', async () => {
     const { editor, file } = await open('new-task.md', 'Alpha\n');
-    await editor.locator('.ProseMirror p').click();
-    await editor.locator('.ProseMirror').press(lineStart);
+    await focusFirstCharacter(editor);
     await editor.locator('.ProseMirror').press('ArrowRight');
     await editor.locator('.ProseMirror').press('ArrowRight');
     await clickTool(editor, 'toggleTask');
@@ -1610,9 +1620,7 @@ describe('packaged Muninn in real VS Code', { concurrency: false, timeout: 24000
     let { editor, file } = await open('delayed-image.md', source);
     const imageDirectory = path.join(workspace, 'images');
     const existing = new Set(fs.existsSync(imageDirectory) ? fs.readdirSync(imageDirectory) : []);
-    await editor.locator('.ProseMirror p').first().click();
-    await editor.locator('.ProseMirror').press(lineStart);
-    await settle(editor);
+    await focusFirstCharacter(editor);
     await editor.evaluate(() => {
       const NativeReader = window.FileReader;
       class HeldReader extends NativeReader {
