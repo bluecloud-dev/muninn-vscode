@@ -2674,7 +2674,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-## dompurify@3.4.17
+## dompurify@3.5.3
 
 License: (MPL-2.0 OR Apache-2.0)
 
@@ -3544,7 +3544,7 @@ EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-## es-toolkit@1.46.1
+## es-toolkit@1.54.0
 
 License: MIT
 
