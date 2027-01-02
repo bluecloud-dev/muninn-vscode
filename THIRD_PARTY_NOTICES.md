@@ -3612,7 +3612,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ---
 
-## highlight.js@11.12.0
+## highlight.js@11.13.0
 
 License: BSD-3-Clause
 
@@ -3800,7 +3800,7 @@ SOFTWARE.
 
 ---
 
-## linkify-it@6.1.0
+## linkify-it@6.1.2
 
 License: MIT
 
@@ -3912,7 +3912,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 ---
 
-## markdown-it@15.0.3
+## markdown-it@15.2.1
 
 License: MIT
 
@@ -4098,7 +4098,7 @@ THE SOFTWARE.
 
 ---
 
-## prosemirror-commands@1.7.2
+## prosemirror-commands@1.7.3
 
 License: MIT
 
@@ -4124,7 +4124,7 @@ THE SOFTWARE.
 
 ---
 
-## prosemirror-history@1.5.1
+## prosemirror-history@1.5.3
 
 License: MIT
 
@@ -4176,7 +4176,7 @@ THE SOFTWARE.
 
 ---
 
-## prosemirror-markdown@1.13.9
+## prosemirror-markdown@1.14.3
 
 License: MIT
 
@@ -4202,7 +4202,7 @@ THE SOFTWARE.
 
 ---
 
-## prosemirror-model@1.25.13
+## prosemirror-model@1.26.0
 
 License: MIT
 
@@ -4228,7 +4228,7 @@ THE SOFTWARE.
 
 ---
 
-## prosemirror-schema-list@1.6.0
+## prosemirror-schema-list@1.6.1
 
 License: MIT
 
@@ -4280,7 +4280,7 @@ THE SOFTWARE.
 
 ---
 
-## prosemirror-transform@1.11.0
+## prosemirror-transform@1.13.1
 
 License: MIT
 
